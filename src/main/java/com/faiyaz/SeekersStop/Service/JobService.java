@@ -1,7 +1,13 @@
 package com.faiyaz.SeekersStop.Service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
 import com.faiyaz.SeekersStop.Dto.JobRequestDto;
 import com.faiyaz.SeekersStop.Dto.JobResponseDto;
+import com.faiyaz.SeekersStop.Entity.Company;
 import com.faiyaz.SeekersStop.Entity.Job;
 import com.faiyaz.SeekersStop.Entity.Recruiter;
 import com.faiyaz.SeekersStop.Entity.User;
@@ -9,14 +15,8 @@ import com.faiyaz.SeekersStop.Repository.JobRepository;
 import com.faiyaz.SeekersStop.Repository.RecruiterRepository;
 import com.faiyaz.SeekersStop.Specification.JobSpecification;
 import com.faiyaz.SeekersStop.UserDefinedExceptions.ForbiddenException;
+import com.faiyaz.SeekersStop.UserDefinedExceptions.IllegalStateException;
 import com.faiyaz.SeekersStop.UserDefinedExceptions.ResourceNotFoundException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class JobService {
@@ -30,7 +30,7 @@ public class JobService {
     public JobService(JobRepository jobRepository,
                       FindByAuthenticationService findByAuthenticationService,
                       RecruiterRepository recruiterRepository
-                      ) {
+    ) {
         this.jobRepository = jobRepository;
         this.findByAuthenticationService = findByAuthenticationService;
         this.recruiterRepository = recruiterRepository;
@@ -43,10 +43,14 @@ public class JobService {
         Recruiter recruiter = recruiterRepository.findByUser(user)
                 .orElseThrow(() -> new ResourceNotFoundException
                         ("Recruiter Profile Not Found"));
+        Company company = recruiter.getCompany();
+        if (company == null) {
+            throw new IllegalStateException("Company profile is required before creating a job");
+        }
 
         Job job = new Job();
         job.setRecruiter(recruiter);
-        job.setCompany(recruiter.getCompany());
+        job.setCompany(company);
         job.setSalary(jobRequestDto.getSalary());
         job.setLocation(jobRequestDto.getLocation());
         job.setDeadline(jobRequestDto.getDeadline());
@@ -68,7 +72,7 @@ public class JobService {
         jobResponseDto.setLocation(savedJob.getLocation());
         jobResponseDto.setId(savedJob.getId());
         jobResponseDto.setDeadline(savedJob.getDeadline());
-        jobResponseDto.setCompanyName(savedJob.getCompany().getName());
+        jobResponseDto.setCompanyName(company.getName());
         jobResponseDto.setRecruiterName(savedJob.getRecruiter().getName());
         jobResponseDto.setActive(savedJob.getActive());
 
@@ -86,13 +90,13 @@ public class JobService {
         if(location != null && !location.isBlank()) {
             specification = specification.and(JobSpecification.hasLocation(location));
         }
-         if(title != null && !title.isBlank()) {
-          specification =  specification.and(JobSpecification.hasTitle(title));
+        if(title != null && !title.isBlank()) {
+            specification =  specification.and(JobSpecification.hasTitle(title));
         }
-         if(experience != null && !experience.isBlank()) {
-             specification = specification.and(JobSpecification.hasExperience(experience));
-         }
-         Page<Job> jobs = jobRepository.findAll(specification,pageable);
+        if(experience != null && !experience.isBlank()) {
+            specification = specification.and(JobSpecification.hasExperience(experience));
+        }
+        Page<Job> jobs = jobRepository.findAll(specification,pageable);
 
         return jobs.map(job -> {
             JobResponseDto jobResponseDto = new JobResponseDto();

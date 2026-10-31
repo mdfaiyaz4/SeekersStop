@@ -25,7 +25,7 @@ public class JobSeekerController {
 
     @PostMapping(value = "/profile",consumes = "multipart/form-data")
     public ResponseEntity<JobSeekerResponseDto> createJobSeekerProfile( @RequestPart("cv") MultipartFile cv,
-                                                                       @Valid @RequestPart("profile") JobSeekerRequestDto jobSeekerRequestDto) {
+                                                                        @Valid @RequestPart("profile") JobSeekerRequestDto jobSeekerRequestDto) {
 
 
         JobSeekerResponseDto jobSeekerProfile = jobSeekerService.createJobSeekerProfile(jobSeekerRequestDto,cv);

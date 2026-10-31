@@ -95,13 +95,13 @@ public class JobSeekerService {
             throw new DuplicateResourceException("Jobseeker already exists");
         }
         String cvpath = fileStorageService.storeCv(cv);
-       JobSeeker jobSeeker = new  JobSeeker();
+        JobSeeker jobSeeker = new  JobSeeker();
         jobSeeker.setUser(user);
-       jobSeeker.setName(jobSeekerRequestDto.getName());
-       jobSeeker.setCv(cvpath);
-       jobSeeker.setExperience(jobSeekerRequestDto.getExperience());
-       jobSeeker.setContact(jobSeekerRequestDto.getContact());
-       jobSeeker.setSkill(jobSeekerRequestDto.getSkill());
+        jobSeeker.setName(jobSeekerRequestDto.getName());
+        jobSeeker.setCv(cvpath);
+        jobSeeker.setExperience(jobSeekerRequestDto.getExperience());
+        jobSeeker.setContact(jobSeekerRequestDto.getContact());
+        jobSeeker.setSkill(jobSeekerRequestDto.getSkill());
 
 
         JobSeeker saved = jobSeekerRepository.save(jobSeeker);
@@ -138,7 +138,7 @@ public class JobSeekerService {
         jobSeeker.setContact(jobSeekerRequestDto.getContact());
         jobSeeker.setSkill(jobSeekerRequestDto.getSkill());
         jobSeeker.setExperience(jobSeekerRequestDto.getExperience());
-       // jobSeeker.setCv(jobSeekerRequestDto.getCv());
+        // jobSeeker.setCv(jobSeekerRequestDto.getCv());
         jobSeeker.setName(jobSeekerRequestDto.getName());
         jobSeekerRepository.save(jobSeeker);
 
