@@ -1,5 +1,6 @@
 package com.faiyaz.SeekersStop.Service;
 
+import com.faiyaz.SeekersStop.UserDefinedExceptions.IllegalStateException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,13 +17,7 @@ public class FileStorageService {
 
     public String storeCv(MultipartFile file) {
 
-        if (file == null || file.isEmpty()) {
-            throw new IllegalStateException("CV file is required");
-        }
-
-        if (!file.getOriginalFilename().toLowerCase().endsWith(".pdf")) {
-            throw new IllegalStateException("Only PDF files are allowed");
-        }
+        validateCv(file);
 
         try {
             Files.createDirectories(uploadPath);
@@ -36,8 +31,59 @@ public class FileStorageService {
             return filePath.toString();
 
         } catch (IOException e) {
-            e.printStackTrace();
             throw new IllegalStateException("Failed to store CV");
+        }
+    }
+
+    public void deleteCv(String cvPath) {
+
+        if (cvPath == null || cvPath.isBlank()) {
+            return;
+        }
+
+        try {
+            Path path = Paths.get(cvPath);
+
+            Files.deleteIfExists(path);
+
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to delete old CV");
+        }
+    }
+
+    private void validateCv(MultipartFile file) {
+
+        if (file == null || file.isEmpty()) {
+            throw new IllegalStateException("CV file is required");
+        }
+
+        String fileName = file.getOriginalFilename();
+
+        if (fileName == null ||
+                !fileName.toLowerCase().endsWith(".pdf")) {
+
+            throw new IllegalStateException(
+                    "Only PDF files are allowed"
+            );
+        }
+
+        String contentType = file.getContentType();
+
+        if (contentType == null ||
+                !contentType.equalsIgnoreCase("application/pdf")) {
+
+            throw new IllegalStateException(
+                    "Only PDF files are allowed"
+            );
+        }
+
+        long maxSize = 5 * 1024 * 1024;
+
+        if (file.getSize() > maxSize) {
+
+            throw new IllegalStateException(
+                    "CV size must not exceed 5 MB"
+            );
         }
     }
 }

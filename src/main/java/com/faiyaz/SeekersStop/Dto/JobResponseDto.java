@@ -18,6 +18,7 @@ public class JobResponseDto {
     private LocalDate deadline;
     private String recruiterName;
     private String companyName;
+    private Boolean active;
 
 
 }

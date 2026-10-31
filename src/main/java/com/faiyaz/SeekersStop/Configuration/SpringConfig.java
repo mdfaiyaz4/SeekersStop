@@ -2,12 +2,18 @@ package com.faiyaz.SeekersStop.Configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 public class SpringConfig {
@@ -17,6 +23,19 @@ public class SpringConfig {
     }
 
     private final JwtFilter jwtFilter;
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of(HttpHeaders.CONTENT_TYPE, HttpHeaders.AUTHORIZATION));
+        configuration.setAllowCredentials(false);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder(){
@@ -51,13 +70,16 @@ public class SpringConfig {
                         .requestMatchers(HttpMethod.PUT ,"/jobs/*")
                         .hasRole("RECRUITER")
                         .requestMatchers(HttpMethod.GET ,"/jobs")
-                        .authenticated()
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET,"/jobs/my")
+                        .hasRole("RECRUITER")
                         .requestMatchers(HttpMethod.GET,"/jobs/{id}")
-                        .authenticated()
+                        .permitAll()
                         .requestMatchers(HttpMethod.DELETE,"/jobs/deactive/{id}")
                         .hasRole("RECRUITER")
                         .requestMatchers(HttpMethod.PUT,"/jobs/active/{id}")
                         .hasRole("RECRUITER")
+
 
 
                         .requestMatchers(HttpMethod.POST, "/recruiter/profile")
@@ -81,6 +103,8 @@ public class SpringConfig {
                         .requestMatchers(HttpMethod.GET, "/jobseeker/profile")
                         .hasRole("JOB_SEEKER")
                         .requestMatchers(HttpMethod.GET, "/jobseeker/cv")
+                        .hasRole("JOB_SEEKER")
+                        .requestMatchers(HttpMethod.PUT, "/jobseeker/cv")
                         .hasRole("JOB_SEEKER")
                         .anyRequest()
                         .authenticated());

@@ -12,5 +12,5 @@ import java.util.Optional;
 public interface JobRepository extends JpaRepository<Job,Long>, JpaSpecificationExecutor<Job> {
 
     public Optional<Job> findByIdAndActiveTrue(Long id);
-
+    public Page<Job> findByRecruiterId(Long id, Pageable pageable);
 }

@@ -73,4 +73,10 @@ public class JobController {
         jobService.activateJobById(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
+    @GetMapping("/my")
+    public ResponseEntity<Page<JobResponseDto>> myJobs(Pageable pageable) {
+
+        return ResponseEntity.status(HttpStatus.OK).body(jobService.getMyJobs(pageable));
+    }
 }

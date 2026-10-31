@@ -40,6 +40,20 @@ public class JobSeekerController {
                 .body(cv);
     }
 
+    @PutMapping(
+            value = "/cv",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<JobSeekerResponseDto> updateMyCv(
+            @RequestPart("cv") MultipartFile cv
+    ) {
+
+        JobSeekerResponseDto updatedCv =
+                jobSeekerService.updateMyCv(cv);
+
+        return ResponseEntity.ok(updatedCv);
+    }
+
     @GetMapping("/profile")
     public JobSeekerResponseDto getJobSeekerProfile() {
         return jobSeekerService.getMyJobSeekerProfile();

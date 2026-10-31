@@ -70,6 +70,7 @@ public class JobService {
         jobResponseDto.setDeadline(savedJob.getDeadline());
         jobResponseDto.setCompanyName(savedJob.getCompany().getName());
         jobResponseDto.setRecruiterName(savedJob.getRecruiter().getName());
+        jobResponseDto.setActive(savedJob.getActive());
 
         return jobResponseDto;
 
@@ -105,6 +106,7 @@ public class JobService {
             jobResponseDto.setSalary(job.getSalary());
             jobResponseDto.setRecruiterName(job.getRecruiter().getName());
             jobResponseDto.setTitle(job.getTitle());
+            jobResponseDto.setActive(job.getActive());
             return jobResponseDto;
         });
 
@@ -123,6 +125,7 @@ public class JobService {
         jobResponseDto.setSalary(job.getSalary());
         jobResponseDto.setRecruiterName(job.getRecruiter().getName());
         jobResponseDto.setTitle(job.getTitle());
+        jobResponseDto.setActive(job.getActive());
         return jobResponseDto;
     }
 
@@ -155,6 +158,7 @@ public class JobService {
         jobResponseDto.setRecruiterName(saved.getRecruiter().getName());
         jobResponseDto.setTitle(saved.getTitle());
         jobResponseDto.setCompanyName(saved.getCompany().getName());
+        jobResponseDto.setActive(saved.getActive());
         return jobResponseDto;
     }
 
@@ -181,5 +185,29 @@ public class JobService {
         }
         job.setActive(true);
         jobRepository.save(job);
+    }
+
+    public Page<JobResponseDto> getMyJobs(Pageable pageable) {
+        User user = findByAuthenticationService.findUser();
+        Recruiter recruiter = recruiterRepository.findByUser(user)
+                .orElseThrow(() -> new ResourceNotFoundException("Recruiter Profile Not Found"));
+        Page<Job> jobs = jobRepository.findByRecruiterId(recruiter.getId(), pageable);
+        return jobs.map(job -> {
+            JobResponseDto jobResponseDto = new JobResponseDto();
+            jobResponseDto.setId(job.getId());
+            jobResponseDto.setRecruiterName(job.getRecruiter().getName());
+            jobResponseDto.setTitle(job.getTitle());
+            jobResponseDto.setSalary(job.getSalary());
+            jobResponseDto.setLocation(job.getLocation());
+            jobResponseDto.setExperience(job.getExperience());
+            jobResponseDto.setDescription(job.getDescription());
+            jobResponseDto.setQualification(job.getQualification());
+            jobResponseDto.setDeadline(job.getDeadline());
+            jobResponseDto.setCompanyName(job.getCompany().getName());
+            jobResponseDto.setActive(job.getActive());
+            return jobResponseDto;
+
+        });
+
     }
 }
