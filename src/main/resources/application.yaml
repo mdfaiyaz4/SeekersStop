@@ -1,6 +1,6 @@
 
 server:
-  port: ${SERVER_PORT:${PORT:8081}}
+  port: ${PORT:${SERVER_PORT:8081}}
 
 spring:
   application:
@@ -12,7 +12,7 @@ spring:
       max-request-size: 6MB
 
   datasource:
-    url: "${SPRING_DATASOURCE_URL:${DB_URL:jdbc:mysql://localhost:3306/job_portal}}"
+    url: ${SPRING_DATASOURCE_URL:${DB_URL}}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
@@ -23,9 +23,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-
     show-sql: false
-
     properties:
       hibernate:
         format_sql: true
@@ -35,6 +33,6 @@ jwt:
   expiration: 360000000
 
 app:
-  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  frontend-url: ${FRONTEND_URL:https://seekers-stop-frontend.vercel.app}
   storage:
     root: ${CV_STORAGE_ROOT:uploads}

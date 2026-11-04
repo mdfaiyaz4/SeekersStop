@@ -1,6 +1,8 @@
 package com.faiyaz.SeekersStop.UserDefinedExceptions;
 
 import com.faiyaz.SeekersStop.Dto.ExceptionResponseDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -10,6 +12,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler{
+    private static final Logger logger =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(UsernameAlreadyExistsException.class)
     public ResponseEntity<ExceptionResponseDto> handleUsernameAlreadyExistsException(UsernameAlreadyExistsException e){
         ExceptionResponseDto exceptionResponseDto = new ExceptionResponseDto(HttpStatus.CONFLICT.value(),e.getMessage());
@@ -57,12 +62,17 @@ public class GlobalExceptionHandler{
     }
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionResponseDto> handleException(Exception e) {
-        ExceptionResponseDto exceptionResponseDto = new ExceptionResponseDto
-                (HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                        "Something went wrong. Please try again later.");
+
+        logger.error("Unexpected application error occurred", e);
+
+        ExceptionResponseDto exceptionResponseDto =
+                new ExceptionResponseDto(
+                        HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        "Something went wrong. Please try again later."
+                );
+
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(exceptionResponseDto);
-
     }
 
 }
