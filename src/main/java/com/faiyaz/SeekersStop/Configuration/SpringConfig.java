@@ -63,6 +63,7 @@ public class SpringConfig {
 
                         .requestMatchers(
                                 "/swagger-ui/**",
+                                "/health",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
