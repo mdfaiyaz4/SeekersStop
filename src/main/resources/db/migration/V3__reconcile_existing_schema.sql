@@ -1,152 +1,114 @@
 -- Apply the approved disposition only when job 1 is not already active.
 -- This data correction must precede the active NOT NULL constraint below.
-UPDATE `job`
-SET `active` = b'1'
-WHERE `id` = 1
-  AND (`active` IS NULL OR `active` <> b'1');
+UPDATE job
+SET active = TRUE
+WHERE id = 1
+  AND (active IS NULL OR active <> TRUE);
 
 -- Tighten nullable columns only where the existing schema still allows NULL.
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user' AND COLUMN_NAME = 'username') = 'YES',
-    'ALTER TABLE `user` MODIFY COLUMN `username` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+DO $$
+BEGIN
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'user' AND column_name = 'username') = 'YES' THEN
+ALTER TABLE "user" ALTER COLUMN username SET NOT NULL;
+END IF;
 
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user' AND COLUMN_NAME = 'password') = 'YES',
-    'ALTER TABLE `user` MODIFY COLUMN `password` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'user' AND column_name = 'password') = 'YES' THEN
+ALTER TABLE "user" ALTER COLUMN password SET NOT NULL;
+END IF;
 
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user' AND COLUMN_NAME = 'role') = 'YES',
-    'ALTER TABLE `user` MODIFY COLUMN `role` ENUM(''JOB_SEEKER'',''RECRUITER'') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'user' AND column_name = 'role') = 'YES' THEN
+ALTER TABLE "user" ALTER COLUMN role SET NOT NULL;
+END IF;
 
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'job' AND COLUMN_NAME = 'active') = 'YES',
-    'ALTER TABLE `job` MODIFY COLUMN `active` BIT(1) NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'job' AND column_name = 'active') = 'YES' THEN
+ALTER TABLE job ALTER COLUMN active SET NOT NULL;
+END IF;
 
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'job_seeker' AND COLUMN_NAME = 'user_id') = 'YES',
-    'ALTER TABLE `job_seeker` MODIFY COLUMN `user_id` BIGINT NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'job_seeker' AND column_name = 'user_id') = 'YES' THEN
+ALTER TABLE job_seeker ALTER COLUMN user_id SET NOT NULL;
+END IF;
 
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'recruiter' AND COLUMN_NAME = 'user_id') = 'YES',
-    'ALTER TABLE `recruiter` MODIFY COLUMN `user_id` BIGINT NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'recruiter' AND column_name = 'user_id') = 'YES' THEN
+ALTER TABLE recruiter ALTER COLUMN user_id SET NOT NULL;
+END IF;
 
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'application' AND COLUMN_NAME = 'job_id') = 'YES',
-    'ALTER TABLE `application` MODIFY COLUMN `job_id` BIGINT NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'application' AND column_name = 'job_id') = 'YES' THEN
+ALTER TABLE application ALTER COLUMN job_id SET NOT NULL;
+END IF;
 
-SET @migration_sql = IF(
-    (SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'application' AND COLUMN_NAME = 'job_seeker_id') = 'YES',
-    'ALTER TABLE `application` MODIFY COLUMN `job_seeker_id` BIGINT NOT NULL',
-    'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'application' AND column_name = 'job_seeker_id') = 'YES' THEN
+ALTER TABLE application ALTER COLUMN job_seeker_id SET NOT NULL;
+END IF;
+END $$;
 
--- Add each unique key only if an equivalent non-prefix unique index is absent.
-SELECT COUNT(*) INTO @has_user_username_unique
-FROM (
-    SELECT INDEX_NAME
-    FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user' AND NON_UNIQUE = 0
-    GROUP BY INDEX_NAME
-    HAVING COUNT(*) = 1
-       AND GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX SEPARATOR ',') = 'username'
-       AND SUM(SUB_PART IS NOT NULL) = 0
-) AS existing_unique;
-SET @migration_sql = IF(@has_user_username_unique = 0,
-    'ALTER TABLE `user` ADD CONSTRAINT `UK_user_username` UNIQUE (`username`)', 'SELECT 1');
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+-- Add each unique key only if an equivalent unique index is absent.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_index i
+        JOIN pg_class t ON t.oid = i.indrelid
+        JOIN pg_namespace n ON n.oid = t.relnamespace
+        WHERE n.nspname = current_schema()
+          AND t.relname = 'user'
+          AND i.indisunique
+          AND (SELECT array_agg(a.attname::text ORDER BY k.ord)
+               FROM unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+               JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum) = ARRAY['username']
+    ) THEN
+ALTER TABLE "user" ADD CONSTRAINT UK_user_username UNIQUE (username);
+END IF;
 
-SELECT COUNT(*) INTO @has_job_seeker_user_unique
-FROM (
-    SELECT INDEX_NAME
-    FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'job_seeker' AND NON_UNIQUE = 0
-    GROUP BY INDEX_NAME
-    HAVING COUNT(*) = 1
-       AND GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX SEPARATOR ',') = 'user_id'
-       AND SUM(SUB_PART IS NOT NULL) = 0
-) AS existing_unique;
-SET @migration_sql = IF(@has_job_seeker_user_unique = 0,
-    'ALTER TABLE `job_seeker` ADD CONSTRAINT `UK_job_seeker_user_id` UNIQUE (`user_id`)', 'SELECT 1');
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_index i
+        JOIN pg_class t ON t.oid = i.indrelid
+        JOIN pg_namespace n ON n.oid = t.relnamespace
+        WHERE n.nspname = current_schema()
+          AND t.relname = 'job_seeker'
+          AND i.indisunique
+          AND (SELECT array_agg(a.attname::text ORDER BY k.ord)
+               FROM unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+               JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum) = ARRAY['user_id']
+    ) THEN
+ALTER TABLE job_seeker ADD CONSTRAINT UK_job_seeker_user_id UNIQUE (user_id);
+END IF;
 
-SELECT COUNT(*) INTO @has_recruiter_user_unique
-FROM (
-    SELECT INDEX_NAME
-    FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'recruiter' AND NON_UNIQUE = 0
-    GROUP BY INDEX_NAME
-    HAVING COUNT(*) = 1
-       AND GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX SEPARATOR ',') = 'user_id'
-       AND SUM(SUB_PART IS NOT NULL) = 0
-) AS existing_unique;
-SET @migration_sql = IF(@has_recruiter_user_unique = 0,
-    'ALTER TABLE `recruiter` ADD CONSTRAINT `UK_recruiter_user_id` UNIQUE (`user_id`)', 'SELECT 1');
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_index i
+        JOIN pg_class t ON t.oid = i.indrelid
+        JOIN pg_namespace n ON n.oid = t.relnamespace
+        WHERE n.nspname = current_schema()
+          AND t.relname = 'recruiter'
+          AND i.indisunique
+          AND (SELECT array_agg(a.attname::text ORDER BY k.ord)
+               FROM unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+               JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum) = ARRAY['user_id']
+    ) THEN
+ALTER TABLE recruiter ADD CONSTRAINT UK_recruiter_user_id UNIQUE (user_id);
+END IF;
 
-SELECT COUNT(*) INTO @has_application_pair_unique
-FROM (
-    SELECT INDEX_NAME
-    FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'application' AND NON_UNIQUE = 0
-    GROUP BY INDEX_NAME
-    HAVING COUNT(*) = 2
-       AND GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX SEPARATOR ',') = 'job_id,job_seeker_id'
-       AND SUM(SUB_PART IS NOT NULL) = 0
-) AS existing_unique;
-SET @migration_sql = IF(@has_application_pair_unique = 0,
-    'ALTER TABLE `application` ADD CONSTRAINT `UK_application_job_job_seeker` UNIQUE (`job_id`, `job_seeker_id`)', 'SELECT 1');
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_index i
+        JOIN pg_class t ON t.oid = i.indrelid
+        JOIN pg_namespace n ON n.oid = t.relnamespace
+        WHERE n.nspname = current_schema()
+          AND t.relname = 'application'
+          AND i.indisunique
+          AND (SELECT array_agg(a.attname::text ORDER BY k.ord)
+               FROM unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+               JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum) = ARRAY['job_id', 'job_seeker_id']
+    ) THEN
+ALTER TABLE application ADD CONSTRAINT UK_application_job_job_seeker UNIQUE (job_id, job_seeker_id);
+END IF;
+END $$;
