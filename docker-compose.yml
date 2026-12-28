@@ -1,23 +1,22 @@
 services:
 
-  mysql:
-    image: mysql:8.0
-    container_name: seekersstop-mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: seekersstop-postgres
 
     environment:
-      MYSQL_DATABASE: job_portal
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD to a separate root credential}
+      POSTGRES_DB: job_portal
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
 
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
 
     networks:
       - seekersstop-network
 
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u \"$${MYSQL_USER}\" -p\"$${MYSQL_PASSWORD}\" --silent"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -35,7 +34,7 @@ services:
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/job_portal
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/job_portal
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
 
     volumes:
@@ -43,7 +42,7 @@ services:
       - application-cv-uploads:/app/uploads/application-cv
 
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
 
     healthcheck:
@@ -58,7 +57,7 @@ services:
 
 
 volumes:
-  mysql-data:
+  postgres-data:
   cv-uploads:
   application-cv-uploads:
 
